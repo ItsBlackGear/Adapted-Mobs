@@ -7,6 +7,7 @@ import com.cf28.adaptedmobs.common.integrations.TolerableCreepersCompat;
 import com.cf28.adaptedmobs.core.AdaptedMobs;
 import dev.isxander.yacl3.api.ConfigCategory;
 import dev.isxander.yacl3.api.Option;
+import dev.isxander.yacl3.api.OptionDescription;
 import dev.isxander.yacl3.api.YetAnotherConfigLib;
 import dev.isxander.yacl3.api.controller.DoubleSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
@@ -102,6 +103,7 @@ public final class AMConfigScreen {
         values.add(value);
         return Option.<Boolean>createBuilder()
                 .name(Component.translatable("config.adaptedmobs.option." + name))
+                .description(OptionDescription.of(Component.translatable("config.adaptedmobs.option." + name + ".description")))
                 .binding(defaultValue, value::get, value::set)
                 .controller(TickBoxControllerBuilder::create)
                 .build();
@@ -111,6 +113,7 @@ public final class AMConfigScreen {
         values.add(value);
         return Option.<Integer>createBuilder()
                 .name(Component.translatable("config.adaptedmobs.option." + name))
+                .description(OptionDescription.of(Component.translatable("config.adaptedmobs.option." + name + ".description")))
                 .binding(defaultValue, value::get, value::set)
                 .controller(option -> IntegerSliderControllerBuilder.create(option).range(min, max).step(1))
                 .build();
@@ -120,6 +123,7 @@ public final class AMConfigScreen {
         values.add(value);
         return Option.<Double>createBuilder()
                 .name(Component.translatable("config.adaptedmobs.option." + name))
+                .description(OptionDescription.of(Component.translatable("config.adaptedmobs.option." + name + ".description")))
                 .binding(defaultValue, value::get, value::set)
                 .controller(option -> DoubleSliderControllerBuilder.create(option).range(min, max).step(step))
                 .build();

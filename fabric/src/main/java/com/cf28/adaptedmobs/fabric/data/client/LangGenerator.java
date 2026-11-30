@@ -148,6 +148,46 @@ public class LangGenerator extends FabricLanguageProvider {
         builder.add("config.adaptedmobs.option.entombed_spawn_weight", "Entombed Spawn Weight");
         builder.add("config.adaptedmobs.option.entombed_maximum_spawn_y", "Entombed Maximum Spawn Y");
 
+        String desc = ".description";
+        builder.add("config.adaptedmobs.option.enable_mystery_eggs" + desc, "Lets creepers drop Mystery Eggs when they die.");
+        builder.add("config.adaptedmobs.option.ancient_city_mask_rarity" + desc, "Chance for an Archaic Mask to appear in Ancient City loot chests. 0 disables it, 1 means every chest.");
+
+        builder.add("config.adaptedmobs.option.spawn_festive_creepers" + desc, "Lets Reapers spawn naturally alongside creepers.");
+        builder.add("config.adaptedmobs.option.festive_creeper_spawn_weight" + desc, "How common Reapers are compared to other monsters. Higher means more frequent.");
+        builder.add("config.adaptedmobs.option.festive_creeper_extra_spawn_weight" + desc, "Spawn weight used instead in jungle biomes, where Reapers are more common.");
+        builder.add("config.adaptedmobs.option.prevent_festive_creeper_block_damage" + desc, "Requires Tolerable Creepers. Reaper explosions leave blocks intact and release Festive Creepies instead.");
+        builder.add("config.adaptedmobs.option.festive_spore_count_day_base" + desc, "Minimum number of Festive Creepies a Reaper's spore cloud tries to spawn during the day.");
+        builder.add("config.adaptedmobs.option.festive_spore_count_day_random" + desc, "Adds a random bonus of 0 up to (but not including) this value to the day count.");
+        builder.add("config.adaptedmobs.option.festive_spore_count_night_base" + desc, "Minimum number of Festive Creepies a Reaper's spore cloud tries to spawn at night.");
+        builder.add("config.adaptedmobs.option.festive_spore_count_night_random" + desc, "Adds a random bonus of 0 up to (but not including) this value to the night count.");
+
+        builder.add("config.adaptedmobs.option.spawn_sporals" + desc, "Lets Sporals spawn in lush caves, jungles and swamps.");
+        builder.add("config.adaptedmobs.option.sporal_spawn_weight" + desc, "How common Sporals are compared to other monsters. Higher means more frequent.");
+        builder.add("config.adaptedmobs.option.sporal_spore_cooldown" + desc, "Minimum time in ticks between a Sporal's spore clouds (20 ticks = 1 second). Sporals only chase allies while their cloud is ready.");
+        builder.add("config.adaptedmobs.option.sporal_spore_cooldown_variance" + desc, "Adds a random 0 to this many ticks to each cooldown so Sporals don't all release spores in sync.");
+        builder.add("config.adaptedmobs.option.sporal_retreat_duration" + desc, "How long in ticks a Sporal panics and flees after releasing spores. 0 disables the retreat.");
+        builder.add("config.adaptedmobs.option.sporal_bloom_particle_chance" + desc, "A Sporal gives off a spore particle about once every this many ticks. Lower means more particles.");
+        builder.add("config.adaptedmobs.option.sporal_smoke_particle_chance" + desc, "A Sporal gives off a transparent spore puff about once every this many ticks. Lower means more puffs.");
+        builder.add("config.adaptedmobs.option.spore_cloud_duration" + desc, "How long in ticks a Sporal's spore cloud lingers (20 ticks = 1 second).");
+
+        builder.add("config.adaptedmobs.option.spawn_rocket_creepers" + desc, "Lets Leapers spawn naturally alongside creepers.");
+        builder.add("config.adaptedmobs.option.rocket_creeper_spawn_weight" + desc, "How common Leapers are compared to other monsters. Higher means more frequent.");
+        builder.add("config.adaptedmobs.option.rocket_creeper_extra_spawn_weight" + desc, "Spawn weight used instead in snowy and frozen biomes, where Leapers are more common.");
+        builder.add("config.adaptedmobs.option.prevent_rocket_creeper_block_damage" + desc, "Requires Tolerable Creepers. Leaper explosions leave blocks intact and release a spore cloud instead.");
+        builder.add("config.adaptedmobs.option.rocket_spore_count_day_base" + desc, "Minimum number of Rocket Creepies a Leaper's spore cloud tries to spawn during the day.");
+        builder.add("config.adaptedmobs.option.rocket_spore_count_day_random" + desc, "Adds a random bonus of 0 up to (but not including) this value to the day count.");
+        builder.add("config.adaptedmobs.option.rocket_spore_count_night_base" + desc, "Minimum number of Rocket Creepies a Leaper's spore cloud tries to spawn at night.");
+        builder.add("config.adaptedmobs.option.rocket_spore_count_night_random" + desc, "Adds a random bonus of 0 up to (but not including) this value to the night count.");
+
+        builder.add("config.adaptedmobs.option.spawn_harpies" + desc, "Lets Harpies spawn naturally high up in the world.");
+        builder.add("config.adaptedmobs.option.harpy_spawn_weight" + desc, "How common Harpies are compared to other mobs. Higher means more frequent.");
+        builder.add("config.adaptedmobs.option.harpy_minimum_spawn_y" + desc, "Harpies only spawn naturally at or above this Y level.");
+        builder.add("config.adaptedmobs.option.max_natural_harpy_count" + desc, "Maximum naturally spawned Harpies alive at once per dimension. Harpies from nests and spawn eggs don't count.");
+
+        builder.add("config.adaptedmobs.option.spawn_entombed" + desc, "Lets Entombed spawn in deep caves.");
+        builder.add("config.adaptedmobs.option.entombed_spawn_weight" + desc, "How common Entombed are compared to other monsters. Higher means more frequent.");
+        builder.add("config.adaptedmobs.option.entombed_maximum_spawn_y" + desc, "Entombed only spawn naturally at or below this Y level.");
+
         builder.add("tag.item.adaptedmobs.creeper_food", "Creeper Food");
     }
 }
