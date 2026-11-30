@@ -1,0 +1,91 @@
+{
+  "entity.sporal.ambient": {
+    "subtitle": "subtitles.adaptedmobs.sporal.ambient",
+    "sounds": [
+      "adaptedmobs:entity/sporal/ambient1",
+      "adaptedmobs:entity/sporal/ambient2"
+    ]
+  },
+  "entity.sporal.hurt": {
+    "subtitle": "subtitles.adaptedmobs.sporal.hurt",
+    "sounds": [
+      "adaptedmobs:entity/sporal/hurt"
+    ]
+  },
+  "entity.sporal.spew": {
+    "subtitle": "subtitles.adaptedmobs.sporal.spew",
+    "sounds": [
+      "adaptedmobs:entity/sporal/spew"
+    ]
+  },
+  "entity.harpy.ambient": {
+    "subtitle": "subtitles.adaptedmobs.harpy.ambient",
+    "sounds": [
+      "adaptedmobs:entity/harpy/ambient1",
+      "adaptedmobs:entity/harpy/ambient2",
+      "adaptedmobs:entity/harpy/chatter1",
+      "adaptedmobs:entity/harpy/chatter2",
+      "adaptedmobs:entity/harpy/chatter3"
+    ]
+  },
+  "entity.harpy.call": {
+    "subtitle": "subtitles.adaptedmobs.harpy.call",
+    "sounds": [
+      "adaptedmobs:entity/harpy/call1",
+      "adaptedmobs:entity/harpy/call2",
+      "adaptedmobs:entity/harpy/call3"
+    ]
+  },
+  "entity.harpy.friendly": {
+    "subtitle": "subtitles.adaptedmobs.harpy.friendly",
+    "sounds": [
+      "adaptedmobs:entity/harpy/friendly1",
+      "adaptedmobs:entity/harpy/friendly2"
+    ]
+  },
+  "entity.harpy.warning": {
+    "subtitle": "subtitles.adaptedmobs.harpy.warning",
+    "sounds": [
+      "adaptedmobs:entity/harpy/warning1",
+      "adaptedmobs:entity/harpy/warning2"
+    ]
+  },
+  "entity.harpy.chick": {
+    "subtitle": "subtitles.adaptedmobs.harpy.chick",
+    "sounds": [
+      "adaptedmobs:entity/harpy/chick1",
+      "adaptedmobs:entity/harpy/chick2",
+      "adaptedmobs:entity/harpy/chick3"
+    ]
+  },
+  "entity.miner.ambient": {
+    "subtitle": "subtitles.adaptedmobs.miner.ambient",
+    "sounds": [
+      "adaptedmobs:entity/miner/ambient1",
+      "adaptedmobs:entity/miner/ambient2",
+      "adaptedmobs:entity/miner/ambient3",
+      "adaptedmobs:entity/miner/ambient4"
+    ]
+  },
+  "entity.miner.alert": {
+    "subtitle": "subtitles.adaptedmobs.miner.alert",
+    "sounds": [
+      "adaptedmobs:entity/miner/alert"
+    ]
+  },
+  "entity.miner.hurt": {
+    "subtitle": "subtitles.adaptedmobs.miner.hurt",
+    "sounds": [
+      "adaptedmobs:entity/miner/hurt1",
+      "adaptedmobs:entity/miner/hurt2",
+      "adaptedmobs:entity/miner/hurt3"
+    ]
+  },
+  "entity.miner.death": {
+    "subtitle": "subtitles.adaptedmobs.miner.death",
+    "sounds": [
+      "adaptedmobs:entity/miner/death1",
+      "adaptedmobs:entity/miner/death2"
+    ]
+  }
+}
