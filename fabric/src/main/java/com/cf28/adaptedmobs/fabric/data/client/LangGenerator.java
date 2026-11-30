@@ -88,6 +88,19 @@ public class LangGenerator extends FabricLanguageProvider {
         builder.add("block.tolerable_creepers.spore_barrel", "Creeper Spore Barrel");
         builder.add("entity.tolerable_creepers.spore_barrel", "Creeper Spore Barrel");
 
+        builder.add("subtitles.adaptedmobs.sporal.ambient", "Sporal chirps");
+        builder.add("subtitles.adaptedmobs.sporal.hurt", "Sporal hurts");
+        builder.add("subtitles.adaptedmobs.sporal.spew", "Sporal releases spores");
+        builder.add("subtitles.adaptedmobs.harpy.ambient", "Harpy chatters");
+        builder.add("subtitles.adaptedmobs.harpy.call", "Harpy screeches");
+        builder.add("subtitles.adaptedmobs.harpy.friendly", "Harpy coos");
+        builder.add("subtitles.adaptedmobs.harpy.warning", "Harpy warns");
+        builder.add("subtitles.adaptedmobs.harpy.chick", "Harpy chick chirps");
+        builder.add("subtitles.adaptedmobs.miner.ambient", "Miner mutters");
+        builder.add("subtitles.adaptedmobs.miner.alert", "Miner shouts");
+        builder.add("subtitles.adaptedmobs.miner.hurt", "Miner hurts");
+        builder.add("subtitles.adaptedmobs.miner.death", "Miner dies");
+
         builder.add("config.adaptedmobs.title", "Adapted Mobs");
         builder.add("config.adaptedmobs.category.general", "General");
         builder.add("config.adaptedmobs.category.festive_creeper", "Reaper");
@@ -110,6 +123,12 @@ public class LangGenerator extends FabricLanguageProvider {
 
         builder.add("config.adaptedmobs.option.spawn_sporals", "Spawn Sporals");
         builder.add("config.adaptedmobs.option.sporal_spawn_weight", "Sporal Spawn Weight");
+        builder.add("config.adaptedmobs.option.sporal_spore_cooldown", "Sporal Spore Cooldown");
+        builder.add("config.adaptedmobs.option.sporal_spore_cooldown_variance", "Sporal Spore Cooldown Variance");
+        builder.add("config.adaptedmobs.option.sporal_retreat_duration", "Sporal Retreat Duration");
+        builder.add("config.adaptedmobs.option.sporal_bloom_particle_chance", "Sporal Bloom Particle Chance");
+        builder.add("config.adaptedmobs.option.sporal_smoke_particle_chance", "Sporal Smoke Particle Chance");
+        builder.add("config.adaptedmobs.option.spore_cloud_duration", "Spore Cloud Duration");
 
         builder.add("config.adaptedmobs.option.spawn_rocket_creepers", "Spawn Leapers");
         builder.add("config.adaptedmobs.option.rocket_creeper_spawn_weight", "Leaper Spawn Weight");

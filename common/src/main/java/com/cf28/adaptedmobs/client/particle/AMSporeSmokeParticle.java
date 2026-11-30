@@ -8,13 +8,11 @@ import org.jetbrains.annotations.NotNull;
 
 public class AMSporeSmokeParticle extends TextureSheetParticle {
     private static final float MAX_ALPHA = 0.18F;
-    private static final float FADE_IN = 0.2F;
-
-    private final SpriteSet sprites;
+    private static final float FADE_IN = 0.15F;
+    private static final float FADE_OUT = 0.5F;
 
     protected AMSporeSmokeParticle(ClientLevel level, double x, double y, double z, double xSpeed, double ySpeed, double zSpeed, SpriteSet sprites) {
         super(level, x, y, z);
-        this.sprites = sprites;
         this.friction = 0.96F;
         this.gravity = -0.005F;
         this.hasPhysics = false;
@@ -22,13 +20,13 @@ public class AMSporeSmokeParticle extends TextureSheetParticle {
         this.yd = ySpeed + this.random.nextDouble() * 0.01;
         this.zd = zSpeed + (this.random.nextDouble() - 0.5) * 0.02;
         this.quadSize *= 4.0F + this.random.nextFloat() * 2.0F;
-        this.lifetime = 30 + this.random.nextInt(20);
+        this.lifetime = 70 + this.random.nextInt(30);
         this.roll = this.oRoll = this.random.nextFloat() * Mth.TWO_PI;
 
         float shade = 0.9F + this.random.nextFloat() * 0.1F;
         this.setColor(0.98F * shade, 0.82F * shade, 0.32F * shade);
         this.alpha = 0.0F;
-        this.setSpriteFromAge(sprites);
+        this.pickSprite(sprites);
     }
 
     @Override
@@ -36,10 +34,17 @@ public class AMSporeSmokeParticle extends TextureSheetParticle {
         super.tick();
         if (this.removed) return;
 
-        this.setSpriteFromAge(this.sprites);
         float progress = (float) this.age / this.lifetime;
-        float fade = progress < FADE_IN ? progress / FADE_IN : 1.0F - (progress - FADE_IN) / (1.0F - FADE_IN);
-        this.alpha = MAX_ALPHA * Mth.clamp(fade, 0.0F, 1.0F);
+        float fade;
+        if (progress < FADE_IN) {
+            fade = progress / FADE_IN;
+        } else if (progress < FADE_OUT) {
+            fade = 1.0F;
+        } else {
+            fade = 1.0F - (progress - FADE_OUT) / (1.0F - FADE_OUT);
+        }
+        fade = Mth.clamp(fade, 0.0F, 1.0F);
+        this.alpha = MAX_ALPHA * fade * fade * (3.0F - 2.0F * fade);
     }
 
     @Override

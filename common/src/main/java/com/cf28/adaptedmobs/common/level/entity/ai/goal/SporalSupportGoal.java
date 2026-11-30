@@ -1,10 +1,8 @@
 package com.cf28.adaptedmobs.common.level.entity.ai.goal;
 
 import com.cf28.adaptedmobs.common.level.entity.mob.Sporal;
-import com.cf28.adaptedmobs.common.level.entity.SporeCloud;
 import com.cf28.adaptedmobs.common.registries.AMEntityTypes;
 import com.cf28.adaptedmobs.common.registries.AMMobEffects;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -13,11 +11,11 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.List;
 
 public class SporalSupportGoal extends Goal {
     private static final int REFRESH_THRESHOLD = 40;
     private static final int BESTOW_DELAY = 10;
-    private static final int BESTOW_COOLDOWN = 100;
     private static final double FOLLOW_DISTANCE = 1.5;
     private static final double DASH_DISTANCE = 8.0;
 
@@ -28,7 +26,6 @@ public class SporalSupportGoal extends Goal {
     private LivingEntity candidate;
     private int bestowTicks = -1;
     private int repathDelay;
-    private int bestowCooldown;
 
     public SporalSupportGoal(Sporal sporal, double range, double speed) {
         this.sporal = sporal;
@@ -39,7 +36,7 @@ public class SporalSupportGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (this.sporal.getRandom().nextInt(reducedTickDelay(10)) != 0) {
+        if (!this.sporal.canReleaseSpores() || this.sporal.getRandom().nextInt(reducedTickDelay(10)) != 0) {
             return false;
         }
 
@@ -50,10 +47,12 @@ public class SporalSupportGoal extends Goal {
     @Override
     public boolean canContinueToUse() {
         LivingEntity supported = this.sporal.getSupported();
+        if (supported == null || !supported.isAlive() || supported.isRemoved()) return false;
+        if (this.bestowTicks >= 0) return true;
+
         double leash = this.range * 1.5;
-        return supported != null
-                && supported.isAlive()
-                && !supported.isRemoved()
+        return this.sporal.canReleaseSpores()
+                && needsBuff(supported)
                 && this.sporal.distanceToSqr(supported) <= leash * leash;
     }
 
@@ -96,26 +95,14 @@ public class SporalSupportGoal extends Goal {
             this.sporal.getNavigation().stop();
         }
 
-        if (this.bestowCooldown > 0) {
-            this.bestowCooldown--;
-        }
-
         if (this.bestowTicks >= 0) {
             if (this.bestowTicks-- == 0) {
-                this.bestow();
+                this.sporal.releaseSpores(supported);
             }
-        } else if (this.bestowCooldown <= 0 && needsBuff(supported) && this.isInCloudRange(supported) && this.sporal.hasLineOfSight(supported)) {
+        } else if (this.isInCloudRange(supported) && this.sporal.hasLineOfSight(supported)) {
             this.bestowTicks = BESTOW_DELAY;
             this.sporal.level().broadcastEntityEvent(this.sporal, Sporal.BESTOW_EVENT);
         }
-    }
-
-    private void bestow() {
-        SporeCloud cloud = new SporeCloud(AMEntityTypes.SPORE_CLOUD.get(), this.sporal.level());
-        cloud.setPos(this.sporal.getX(), this.sporal.getY(), this.sporal.getZ());
-        this.sporal.level().addFreshEntity(cloud);
-        this.sporal.playSound(SoundEvents.PUFFER_FISH_BLOW_OUT, 0.8F, 1.1F + this.sporal.getRandom().nextFloat() * 0.2F);
-        this.bestowCooldown = BESTOW_COOLDOWN;
     }
 
     private boolean isInCloudRange(LivingEntity entity) {
@@ -129,9 +116,10 @@ public class SporalSupportGoal extends Goal {
 
     @Nullable
     private LivingEntity findCandidate() {
-        return this.sporal.level().getEntitiesOfClass(LivingEntity.class, this.sporal.getBoundingBox().inflate(this.range), this::isValidCandidate)
-                .stream()
-                .min(Comparator.comparingDouble(this.sporal::distanceToSqr))
+        List<LivingEntity> candidates = this.sporal.level().getEntitiesOfClass(LivingEntity.class, this.sporal.getBoundingBox().inflate(this.range), this::isValidCandidate);
+        return candidates.stream()
+                .min(Comparator.<LivingEntity>comparingInt(entity -> this.sporal.wasLastSupported(entity) ? 1 : 0)
+                        .thenComparingDouble(this.sporal::distanceToSqr))
                 .orElse(null);
     }
 
@@ -139,6 +127,7 @@ public class SporalSupportGoal extends Goal {
         return entity instanceof Enemy
                 && !(entity instanceof Sporal)
                 && entity.isAlive()
+                && needsBuff(entity)
                 && this.sporal.hasLineOfSight(entity);
     }
 }

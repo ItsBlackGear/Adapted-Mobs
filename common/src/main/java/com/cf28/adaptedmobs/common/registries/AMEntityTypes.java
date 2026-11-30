@@ -89,7 +89,7 @@ public class AMEntityTypes {
     public static final Supplier<EntityType<SporeCloud>> SPORE_CLOUD = REGISTRIES.entity("spore_cloud",
             EntityType.Builder.<SporeCloud>of(SporeCloud::new, MobCategory.MISC)
                     .fireImmune()
-                    .sized(4.0F, 3.0F)
+                    .sized(6.0F, 3.0F)
                     .clientTrackingRange(10)
                     .updateInterval(Integer.MAX_VALUE));
 

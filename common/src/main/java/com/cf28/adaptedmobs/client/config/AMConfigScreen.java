@@ -2,6 +2,7 @@ package com.cf28.adaptedmobs.client.config;
 
 import com.blackgear.platform.core.util.config.ConfigBuilder;
 import com.cf28.adaptedmobs.common.CommonConfig;
+import com.cf28.adaptedmobs.common.ServerConfig;
 import com.cf28.adaptedmobs.common.integrations.TolerableCreepersCompat;
 import com.cf28.adaptedmobs.core.AdaptedMobs;
 import dev.isxander.yacl3.api.ConfigCategory;
@@ -10,6 +11,7 @@ import dev.isxander.yacl3.api.YetAnotherConfigLib;
 import dev.isxander.yacl3.api.controller.DoubleSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.IntegerSliderControllerBuilder;
 import dev.isxander.yacl3.api.controller.TickBoxControllerBuilder;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
@@ -55,11 +57,21 @@ public final class AMConfigScreen {
                 .option(intOption(values, "rocket_spore_count_night_random", 4, 0, 100, config.rocketSporeCountNightRandom))
                 .build();
 
-        ConfigCategory sporal = ConfigCategory.createBuilder()
+        ConfigCategory.Builder sporalBuilder = ConfigCategory.createBuilder()
                 .name(Component.translatable("config.adaptedmobs.category.sporal"))
                 .option(boolOption(values, "spawn_sporals", true, config.spawnSporals))
-                .option(intOption(values, "sporal_spawn_weight", 30, 0, 100, config.sporalSpawnWeight))
-                .build();
+                .option(intOption(values, "sporal_spawn_weight", 30, 0, 100, config.sporalSpawnWeight));
+
+        if (Minecraft.getInstance().hasSingleplayerServer()) {
+            ServerConfig server = AdaptedMobs.SERVER_CONFIG;
+            sporalBuilder.option(intOption(values, "sporal_spore_cooldown", 160, 0, 6000, server.sporalSporeCooldown))
+                    .option(intOption(values, "sporal_spore_cooldown_variance", 60, 0, 6000, server.sporalSporeCooldownVariance))
+                    .option(intOption(values, "sporal_retreat_duration", 50, 0, 1200, server.sporalRetreatDuration))
+                    .option(intOption(values, "sporal_bloom_particle_chance", 12, 1, 1000, server.sporalBloomParticleChance))
+                    .option(intOption(values, "sporal_smoke_particle_chance", 70, 1, 1000, server.sporalSmokeParticleChance))
+                    .option(intOption(values, "spore_cloud_duration", 120, 1, 1200, server.sporeCloudDuration));
+        }
+        ConfigCategory sporal = sporalBuilder.build();
 
         ConfigCategory harpy = ConfigCategory.createBuilder()
                 .name(Component.translatable("config.adaptedmobs.category.harpy"))

@@ -4,6 +4,7 @@ import com.cf28.adaptedmobs.common.level.entity.ai.HarpyAvoidGolemGoal;
 import com.cf28.adaptedmobs.common.level.entity.ai.HarpyBroodGoal;
 import com.cf28.adaptedmobs.common.level.entity.ai.HarpyLiftGoal;
 import com.cf28.adaptedmobs.common.registries.AMEntityTypes;
+import com.cf28.adaptedmobs.common.registries.AMSounds;
 import com.cf28.adaptedmobs.common.registries.AMStructureTypes;
 import com.cf28.adaptedmobs.core.AdaptedMobs;
 import com.cf28.adaptedmobs.core.tags.AMBiomeTags;
@@ -13,6 +14,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.util.Mth;
@@ -66,6 +68,7 @@ public class Harpy extends TamableAnimal implements FlyingAnimal {
     private static final int PASSENGER_RESYNC_INTERVAL = 100;
     private static final int NATURAL_COUNT_CACHE_TICKS = 40;
     private static final double MAX_CARRY_HEIGHT = 12.0D;
+    private static final double WARNING_DISTANCE = 10.0D;
 
     private static final Map<ServerLevel, NaturalCount> NATURAL_COUNTS = new WeakHashMap<>();
     private final FlyingPathNavigation flyingNavigation;
@@ -574,6 +577,24 @@ public class Harpy extends TamableAnimal implements FlyingAnimal {
                 entity.setShiftKeyDown(false);
             }
         }
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        LivingEntity previous = this.getTarget();
+        super.setTarget(target);
+        if (target != null && previous == null && !this.level().isClientSide) {
+            this.makeSound(AMSounds.HARPY_CALL.get());
+        }
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        if (this.isBaby()) return AMSounds.HARPY_CHICK.get();
+        if (this.getTarget() != null) return AMSounds.HARPY_CALL.get();
+        if (this.broodingEggPos != null && this.level().getNearestPlayer(this, WARNING_DISTANCE) != null) return AMSounds.HARPY_WARNING.get();
+        if (this.isTame()) return AMSounds.HARPY_FRIENDLY.get();
+        return AMSounds.HARPY_AMBIENT.get();
     }
 
     @Override

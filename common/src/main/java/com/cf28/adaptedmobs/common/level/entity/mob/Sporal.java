@@ -1,10 +1,14 @@
 package com.cf28.adaptedmobs.common.level.entity.mob;
 
 import com.cf28.adaptedmobs.common.level.entity.ai.goal.SporalFleeGoal;
+import com.cf28.adaptedmobs.common.level.entity.ai.goal.SporalRetreatGoal;
 import com.cf28.adaptedmobs.common.level.entity.ai.goal.SporalSupportGoal;
 import com.cf28.adaptedmobs.common.level.entity.SporeCloud;
 import com.cf28.adaptedmobs.common.registries.AMMobEffects;
+import com.cf28.adaptedmobs.common.registries.AMEntityTypes;
 import com.cf28.adaptedmobs.common.registries.AMParticles;
+import com.cf28.adaptedmobs.common.registries.AMSounds;
+import com.cf28.adaptedmobs.core.AdaptedMobs;
 import com.cf28.adaptedmobs.core.tags.AMBiomeTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -41,9 +45,13 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.UUID;
+
 public class Sporal extends Monster {
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(Sporal.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_DASHING = SynchedEntityData.defineId(Sporal.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_BLOOM_PARTICLE_CHANCE = SynchedEntityData.defineId(Sporal.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_SMOKE_PARTICLE_CHANCE = SynchedEntityData.defineId(Sporal.class, EntityDataSerializers.INT);
 
     public static final byte BESTOW_EVENT = 4;
 
@@ -67,6 +75,12 @@ public class Sporal extends Monster {
     private Vec3 pendingDashThreat;
     private float leapBlend;
     private float leapBlendO;
+    private int sporeCooldown;
+    @Nullable
+    private UUID lastSupported;
+    @Nullable
+    private Vec3 retreatFrom;
+    private int retreatTicks;
 
     public Sporal(EntityType<? extends Monster> type, Level level) {
         super(type, level);
@@ -84,7 +98,8 @@ public class Sporal extends Monster {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new SporalFleeGoal(this, 12.0F, 1.0, 1.3));
-        this.goalSelector.addGoal(2, new SporalSupportGoal(this, 16.0, 1.15));
+        this.goalSelector.addGoal(2, new SporalRetreatGoal(this, 1.3));
+        this.goalSelector.addGoal(3, new SporalSupportGoal(this, 16.0, 1.15));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
     }
 
@@ -93,6 +108,8 @@ public class Sporal extends Monster {
         super.defineSynchedData(builder);
         builder.define(DATA_VARIANT, Variant.PINK.ordinal());
         builder.define(DATA_DASHING, false);
+        builder.define(DATA_BLOOM_PARTICLE_CHANCE, 12);
+        builder.define(DATA_SMOKE_PARTICLE_CHANCE, 70);
     }
 
     @Override
@@ -116,12 +133,23 @@ public class Sporal extends Monster {
             return;
         }
 
+        this.entityData.set(DATA_BLOOM_PARTICLE_CHANCE, AdaptedMobs.SERVER_CONFIG.sporalBloomParticleChance.get());
+        this.entityData.set(DATA_SMOKE_PARTICLE_CHANCE, AdaptedMobs.SERVER_CONFIG.sporalSmokeParticleChance.get());
+
         if (this.tickCount % SPORE_PROXIMITY_INTERVAL == 0) {
             this.sporeNearbyPlayers();
         }
 
         if (this.dashCooldown > 0) {
             this.dashCooldown--;
+        }
+
+        if (this.sporeCooldown > 0) {
+            this.sporeCooldown--;
+        }
+
+        if (this.retreatTicks > 0 && --this.retreatTicks == 0) {
+            this.retreatFrom = null;
         }
 
         if (this.isDashing()) {
@@ -152,13 +180,49 @@ public class Sporal extends Monster {
     }
 
     private void spawnBloomParticles() {
-        int chance = this.isDashing() ? 2 : 40;
-        if (this.random.nextInt(chance) != 0) return;
-
         double x = this.getX() + (this.random.nextDouble() - 0.5) * this.getBbWidth();
-        double y = this.getY() + this.getBbHeight() * (this.isDashing() ? this.random.nextDouble() : 0.75);
         double z = this.getZ() + (this.random.nextDouble() - 0.5) * this.getBbWidth();
-        this.level().addParticle(AMParticles.SPORE.get(), x, y, z, 0.0, 0.0, 0.0);
+
+        int chance = this.isDashing() ? 2 : this.entityData.get(DATA_BLOOM_PARTICLE_CHANCE);
+        if (this.random.nextInt(chance) == 0) {
+            double y = this.getY() + this.getBbHeight() * (this.isDashing() ? this.random.nextDouble() : 0.75);
+            this.level().addParticle(AMParticles.SPORE.get(), x, y, z, 0.0, 0.0, 0.0);
+        }
+
+        if (this.random.nextInt(this.entityData.get(DATA_SMOKE_PARTICLE_CHANCE)) == 0) {
+            this.level().addParticle(AMParticles.SPORE_SMOKE.get(), x, this.getY() + this.getBbHeight() * 0.75, z, 0.0, 0.01, 0.0);
+        }
+    }
+
+    public boolean canReleaseSpores() {
+        return this.sporeCooldown <= 0;
+    }
+
+    public void releaseSpores(LivingEntity supported) {
+        SporeCloud cloud = new SporeCloud(AMEntityTypes.SPORE_CLOUD.get(), this.level());
+        cloud.setPos(this.getX(), this.getY(), this.getZ());
+        cloud.setDuration(AdaptedMobs.SERVER_CONFIG.sporeCloudDuration.get());
+        this.level().addFreshEntity(cloud);
+        this.playSound(AMSounds.SPORAL_SPEW.get(), 1.0F, 0.9F + this.random.nextFloat() * 0.2F);
+
+        int variance = AdaptedMobs.SERVER_CONFIG.sporalSporeCooldownVariance.get();
+        this.sporeCooldown = AdaptedMobs.SERVER_CONFIG.sporalSporeCooldown.get() + (variance > 0 ? this.random.nextInt(variance + 1) : 0);
+        this.lastSupported = supported.getUUID();
+
+        int retreatDuration = AdaptedMobs.SERVER_CONFIG.sporalRetreatDuration.get();
+        if (retreatDuration > 0) {
+            this.retreatFrom = supported.position();
+            this.retreatTicks = retreatDuration;
+        }
+    }
+
+    public boolean wasLastSupported(LivingEntity entity) {
+        return entity.getUUID().equals(this.lastSupported);
+    }
+
+    @Nullable
+    public Vec3 getRetreatFrom() {
+        return this.retreatFrom;
     }
 
     public boolean canDash() {
@@ -267,8 +331,13 @@ public class Sporal extends Monster {
     }
 
     @Override
+    protected SoundEvent getAmbientSound() {
+        return AMSounds.SPORAL_AMBIENT.get();
+    }
+
+    @Override
     protected SoundEvent getHurtSound(@NotNull DamageSource source) {
-        return SoundEvents.AZALEA_LEAVES_HIT;
+        return AMSounds.SPORAL_HURT.get();
     }
 
     @Override
