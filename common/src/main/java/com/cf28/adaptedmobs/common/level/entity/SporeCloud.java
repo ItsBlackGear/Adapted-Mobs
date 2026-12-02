@@ -1,6 +1,7 @@
 package com.cf28.adaptedmobs.common.level.entity;
 
 import com.cf28.adaptedmobs.common.level.entity.mob.Sporal;
+import com.cf28.adaptedmobs.common.registries.AMEntityTypes;
 import com.cf28.adaptedmobs.common.registries.AMMobEffects;
 import com.cf28.adaptedmobs.common.registries.AMParticles;
 import net.minecraft.nbt.CompoundTag;
@@ -34,6 +35,17 @@ public class SporeCloud extends Entity { // size comes from the entity type
     @Override
     protected void defineSynchedData(SynchedEntityData.@NotNull Builder builder) {
         builder.define(DATA_DURATION, DEFAULT_DURATION);
+    }
+
+    public static void spawnAt(Entity source) {
+        spawnAt(source, DEFAULT_DURATION);
+    }
+
+    public static void spawnAt(Entity source, int duration) {
+        SporeCloud cloud = new SporeCloud(AMEntityTypes.SPORE_CLOUD.get(), source.level());
+        cloud.setPos(source.getX(), source.getY(), source.getZ());
+        cloud.setDuration(duration);
+        source.level().addFreshEntity(cloud);
     }
 
     public int getDuration() {

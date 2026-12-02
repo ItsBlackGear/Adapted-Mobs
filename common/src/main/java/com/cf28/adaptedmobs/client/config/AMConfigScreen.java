@@ -67,10 +67,10 @@ public final class AMConfigScreen {
             ServerConfig server = AdaptedMobs.SERVER_CONFIG;
             sporalBuilder.option(intOption(values, "sporal_spore_cooldown", 160, 0, 6000, server.sporalSporeCooldown))
                     .option(intOption(values, "sporal_spore_cooldown_variance", 60, 0, 6000, server.sporalSporeCooldownVariance))
-                    .option(intOption(values, "sporal_retreat_duration", 50, 0, 1200, server.sporalRetreatDuration))
+                    .option(intOption(values, "sporal_retreat_duration", 20, 0, 1200, server.sporalRetreatDuration))
                     .option(intOption(values, "sporal_bloom_particle_chance", 12, 1, 1000, server.sporalBloomParticleChance))
                     .option(intOption(values, "sporal_smoke_particle_chance", 70, 1, 1000, server.sporalSmokeParticleChance))
-                    .option(intOption(values, "spore_cloud_duration", 120, 1, 1200, server.sporeCloudDuration));
+                    .option(intOption(values, "spore_cloud_duration", 150, 1, 1200, server.sporeCloudDuration));
         }
         ConfigCategory sporal = sporalBuilder.build();
 

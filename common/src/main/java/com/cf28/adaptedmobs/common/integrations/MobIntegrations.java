@@ -8,7 +8,6 @@ import com.cf28.adaptedmobs.common.registries.AMEntityTypes;
 import com.evandev.tolerable_creepers.common.entity.Creepie;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.monster.Monster;
-import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.level.levelgen.Heightmap;
 
 import static com.blackgear.platform.common.integration.MobIntegration.Event;
@@ -22,7 +21,7 @@ public class MobIntegrations {
         event.registerAttributes(AMEntityTypes.ENTOMBED, Entombed::createAttributes);
         event.registerAttributes(AMEntityTypes.MINDMOULD, Mindmould::createAttributes);
         event.registerAttributes(AMEntityTypes.STRANGER, Stranger::createAttributes);
-        event.registerAttributes(AMEntityTypes.ABANDONED, Skeleton::createAttributes);
+        event.registerAttributes(AMEntityTypes.ABANDONED, Abandoned::createAttributes);
         event.registerAttributes(AMEntityTypes.SPORAL, Sporal::createAttributes);
 
         if (TolerableCreepersCompat.isLoaded()) {

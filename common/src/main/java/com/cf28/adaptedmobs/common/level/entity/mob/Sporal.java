@@ -2,10 +2,10 @@ package com.cf28.adaptedmobs.common.level.entity.mob;
 
 import com.cf28.adaptedmobs.common.level.entity.ai.goal.SporalFleeGoal;
 import com.cf28.adaptedmobs.common.level.entity.ai.goal.SporalRetreatGoal;
+import com.cf28.adaptedmobs.common.level.entity.ai.goal.SporalShadowGoal;
 import com.cf28.adaptedmobs.common.level.entity.ai.goal.SporalSupportGoal;
 import com.cf28.adaptedmobs.common.level.entity.SporeCloud;
 import com.cf28.adaptedmobs.common.registries.AMMobEffects;
-import com.cf28.adaptedmobs.common.registries.AMEntityTypes;
 import com.cf28.adaptedmobs.common.registries.AMParticles;
 import com.cf28.adaptedmobs.common.registries.AMSounds;
 import com.cf28.adaptedmobs.core.AdaptedMobs;
@@ -45,8 +45,6 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.UUID;
-
 public class Sporal extends Monster {
     private static final EntityDataAccessor<Integer> DATA_VARIANT = SynchedEntityData.defineId(Sporal.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_DASHING = SynchedEntityData.defineId(Sporal.class, EntityDataSerializers.BOOLEAN);
@@ -67,8 +65,6 @@ public class Sporal extends Monster {
 
     public final AnimationState bestowAnimationState = new AnimationState();
 
-    @Nullable
-    private LivingEntity supported;
     private int dashCooldown;
     private int dashTicks;
     @Nullable
@@ -76,8 +72,6 @@ public class Sporal extends Monster {
     private float leapBlend;
     private float leapBlendO;
     private int sporeCooldown;
-    @Nullable
-    private UUID lastSupported;
     @Nullable
     private Vec3 retreatFrom;
     private int retreatTicks;
@@ -97,9 +91,10 @@ public class Sporal extends Monster {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new SporalFleeGoal(this, 12.0F, 1.0, 1.3));
-        this.goalSelector.addGoal(2, new SporalRetreatGoal(this, 1.3));
-        this.goalSelector.addGoal(3, new SporalSupportGoal(this, 16.0, 1.15));
+        this.goalSelector.addGoal(1, new SporalSupportGoal(this, 16.0, 1.3));
+        this.goalSelector.addGoal(2, new SporalFleeGoal(this, 12.0F, 1.0, 1.3));
+        this.goalSelector.addGoal(3, new SporalRetreatGoal(this, 1.3));
+        this.goalSelector.addGoal(4, new SporalShadowGoal(this, 16.0, 1.0));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8));
     }
 
@@ -198,26 +193,18 @@ public class Sporal extends Monster {
         return this.sporeCooldown <= 0;
     }
 
-    public void releaseSpores(LivingEntity supported) {
-        SporeCloud cloud = new SporeCloud(AMEntityTypes.SPORE_CLOUD.get(), this.level());
-        cloud.setPos(this.getX(), this.getY(), this.getZ());
-        cloud.setDuration(AdaptedMobs.SERVER_CONFIG.sporeCloudDuration.get());
-        this.level().addFreshEntity(cloud);
+    public void releaseSpores(Vec3 retreatFrom) {
+        SporeCloud.spawnAt(this, AdaptedMobs.SERVER_CONFIG.sporeCloudDuration.get());
         this.playSound(AMSounds.SPORAL_SPEW.get(), 1.0F, 0.9F + this.random.nextFloat() * 0.2F);
 
         int variance = AdaptedMobs.SERVER_CONFIG.sporalSporeCooldownVariance.get();
         this.sporeCooldown = AdaptedMobs.SERVER_CONFIG.sporalSporeCooldown.get() + (variance > 0 ? this.random.nextInt(variance + 1) : 0);
-        this.lastSupported = supported.getUUID();
 
         int retreatDuration = AdaptedMobs.SERVER_CONFIG.sporalRetreatDuration.get();
         if (retreatDuration > 0) {
-            this.retreatFrom = supported.position();
+            this.retreatFrom = retreatFrom;
             this.retreatTicks = retreatDuration;
         }
-    }
-
-    public boolean wasLastSupported(LivingEntity entity) {
-        return entity.getUUID().equals(this.lastSupported);
     }
 
     @Nullable
@@ -285,19 +272,6 @@ public class Sporal extends Monster {
         } else {
             super.handleEntityEvent(id);
         }
-    }
-
-    @Nullable
-    public LivingEntity getSupported() {
-        return this.supported;
-    }
-
-    public void setSupported(@Nullable LivingEntity supported) {
-        this.supported = supported;
-    }
-
-    public boolean isSupporting() {
-        return this.supported != null && this.supported.isAlive();
     }
 
     public boolean isDashing() {

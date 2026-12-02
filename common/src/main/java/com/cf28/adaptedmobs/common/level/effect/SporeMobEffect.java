@@ -1,17 +1,10 @@
 package com.cf28.adaptedmobs.common.level.effect;
 
-import com.cf28.adaptedmobs.common.level.entity.SporeCloud;
-import com.cf28.adaptedmobs.common.registries.AMMobEffects;
-import com.cf28.adaptedmobs.common.registries.AMParticles;
 import com.cf28.adaptedmobs.core.AdaptedMobs;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.AreaEffectCloud;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeMap;
@@ -21,9 +14,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import java.util.List;
 
 public class SporeMobEffect extends MobEffect {
-    private static final int CLOUD_DURATION = 40;
-    private static final float CLOUD_RADIUS = 0.75F;
-
     private static final ResourceLocation SPEED_ID = AdaptedMobs.resource("effect.spore_speed");
     private static final ResourceLocation DAMAGE_ID = AdaptedMobs.resource("effect.spore_damage");
 
@@ -62,21 +52,6 @@ public class SporeMobEffect extends MobEffect {
                 instance.removeModifier(modifier.modifier().id());
             }
         }
-    }
-
-    @Override
-    public void onMobRemoved(LivingEntity entity, int amplifier, Entity.RemovalReason reason) {
-        if (reason != Entity.RemovalReason.KILLED || entity.level().isClientSide()) {
-            return;
-        }
-
-        AreaEffectCloud cloud = new AreaEffectCloud(entity.level(), entity.getX(), entity.getY(), entity.getZ());
-        cloud.setRadius(CLOUD_RADIUS);
-        cloud.setDuration(CLOUD_DURATION);
-        cloud.setWaitTime(0);
-        cloud.setParticle(AMParticles.SPORE.get());
-        cloud.addEffect(new MobEffectInstance(AMMobEffects.SPORE, SporeCloud.EFFECT_DURATION, 0, false, false, true));
-        entity.level().addFreshEntity(cloud);
     }
 
     private record Modifier(Holder<Attribute> attribute, AttributeModifier modifier) {

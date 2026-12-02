@@ -1,5 +1,6 @@
 package com.cf28.adaptedmobs.client.level.model.mob;
 
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.SkeletonModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -57,5 +58,16 @@ public class AbandonedModel<T extends AbstractSkeleton> extends SkeletonModel<T>
         this.leftArm.y -= 3.0F;
         this.rightLeg.y -= 2.0F;
         this.leftLeg.y -= 2.0F;
+    }
+    
+    @Override
+    public void copyPropertiesTo(HumanoidModel<T> model) {
+        super.copyPropertiesTo(model);
+        
+        model.body.y -= 12.0F;
+        model.rightArm.y += 1.0F;
+        model.leftArm.y += 1.0F;
+        model.rightLeg.y += 2.0F;
+        model.leftLeg.y += 2.0F;
     }
 }

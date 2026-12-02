@@ -14,6 +14,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -36,6 +38,10 @@ public class Abandoned extends Skeleton {
     
     public Abandoned(EntityType<? extends Skeleton> entityType, Level level) {
         super(entityType, level);
+    }
+    
+    public static AttributeSupplier.Builder createAttributes() {
+        return Skeleton.createAttributes().add(Attributes.ATTACK_DAMAGE, 4.0);
     }
     
     @Override
@@ -121,13 +127,17 @@ public class Abandoned extends Skeleton {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.put("StowedItem", this.getStowedItem().save(this.level().registryAccess()));
+        if (!this.getStowedItem().isEmpty()) {
+            tag.put("StowedItem", this.getStowedItem().save(this.level().registryAccess()));
+        }
     }
     
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        ItemStack.parse(this.level().registryAccess(), tag.getCompound("StowedItem")).ifPresent(this::setStowedItem);
+        if (tag.contains("StowedItem", CompoundTag.TAG_COMPOUND)) {
+            ItemStack.parse(this.level().registryAccess(), tag.getCompound("StowedItem")).ifPresent(this::setStowedItem);
+        }
     }
     
     public static <T extends Abandoned> boolean checkAbandonedSpawnRules(EntityType<T> type, ServerLevelAccessor level, MobSpawnType reason, BlockPos pos, RandomSource random) {

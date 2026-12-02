@@ -17,11 +17,6 @@ public class SporalFleeGoal extends AvoidEntityGoal<Player> {
     }
 
     @Override
-    public boolean canUse() {
-        return !this.sporal.isSupporting() && super.canUse();
-    }
-
-    @Override
     public void tick() {
         super.tick();
         if (this.toAvoid == null || !this.sporal.canDash()) return;

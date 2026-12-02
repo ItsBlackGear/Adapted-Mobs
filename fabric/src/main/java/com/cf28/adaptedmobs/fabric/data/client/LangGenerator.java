@@ -22,6 +22,7 @@ public class LangGenerator extends FabricLanguageProvider {
         builder.add(AMEntityTypes.CREEPER.get(), "Creeper");
         builder.add(AMEntityTypes.HARPY.get(), "Harpy");
         builder.add(AMEntityTypes.ENTOMBED.get(), "Entombed");
+        builder.add(AMEntityTypes.ABANDONED.get(), "Abandoned");
         builder.add(AMEntityTypes.MINDMOULD.get(), "Mindmould");
         builder.add(AMEntityTypes.SPORAL.get(), "Sporal");
         builder.add(AMEntityTypes.SPORE_CLOUD.get(), "Spore Cloud");
@@ -165,7 +166,7 @@ public class LangGenerator extends FabricLanguageProvider {
         builder.add("config.adaptedmobs.option.sporal_spawn_weight" + desc, "How common Sporals are compared to other monsters. Higher means more frequent.");
         builder.add("config.adaptedmobs.option.sporal_spore_cooldown" + desc, "Minimum time in ticks between a Sporal's spore clouds (20 ticks = 1 second). Sporals only chase allies while their cloud is ready.");
         builder.add("config.adaptedmobs.option.sporal_spore_cooldown_variance" + desc, "Adds a random 0 to this many ticks to each cooldown so Sporals don't all release spores in sync.");
-        builder.add("config.adaptedmobs.option.sporal_retreat_duration" + desc, "How long in ticks a Sporal panics and flees after releasing spores. 0 disables the retreat.");
+        builder.add("config.adaptedmobs.option.sporal_retreat_duration" + desc, "How long in ticks a Sporal backs away from the mobs it just buffed before trailing them again. 0 disables the retreat.");
         builder.add("config.adaptedmobs.option.sporal_bloom_particle_chance" + desc, "A Sporal gives off a spore particle about once every this many ticks. Lower means more particles.");
         builder.add("config.adaptedmobs.option.sporal_smoke_particle_chance" + desc, "A Sporal gives off a transparent spore puff about once every this many ticks. Lower means more puffs.");
         builder.add("config.adaptedmobs.option.spore_cloud_duration" + desc, "How long in ticks a Sporal's spore cloud lingers (20 ticks = 1 second).");
