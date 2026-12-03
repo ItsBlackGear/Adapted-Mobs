@@ -91,7 +91,7 @@ public class CommonConfig {
 
         builder.push("Sporal");
         this.spawnSporals = builder.comment("Determines if Sporals should spawn in lush caves, jungles and swamps").define("Spawn Sporals", true);
-        this.sporalSpawnWeight = builder.comment("Determines how often Sporals spawn").defineInRange("Sporal Spawn Weight", 30, 0, 100);
+        this.sporalSpawnWeight = builder.comment("Determines how often Sporals spawn").defineInRange("Sporal Spawn Weight", 40, 0, 100);
         builder.pop();
 
         builder.push("Harpy");

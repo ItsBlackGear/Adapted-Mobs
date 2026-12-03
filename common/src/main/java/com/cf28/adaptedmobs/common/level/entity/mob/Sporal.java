@@ -17,6 +17,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -60,6 +61,11 @@ public class Sporal extends Monster {
     private static final int DASH_COOLDOWN = 120;
     private static final double DASH_HORIZONTAL_SPEED = 0.9;
     private static final double DASH_VERTICAL_SPEED = 0.45;
+    private static final int DASH_CANDIDATE_DIRECTIONS = 11;
+    private static final double DASH_CANDIDATE_STEP = Math.PI / 8.0;
+    private static final int DASH_SIMULATION_TICKS = 40;
+    private static final double AIR_DRAG = 0.91;
+    private static final double VERTICAL_DRAG = 0.98;
     private static final double SPORE_PROXIMITY = 1.5;
     private static final int SPORE_PROXIMITY_INTERVAL = 10;
 
@@ -220,7 +226,10 @@ public class Sporal extends Monster {
         Vec3 direction = new Vec3(target.x - this.getX(), 0.0, target.z - this.getZ());
         if (direction.lengthSqr() < 1.0E-4) return;
 
-        direction = direction.normalize();
+        this.dashInDirection(direction.normalize());
+    }
+
+    private void dashInDirection(Vec3 direction) {
         this.getNavigation().stop();
         this.setDeltaMovement(direction.x * DASH_HORIZONTAL_SPEED, DASH_VERTICAL_SPEED, direction.z * DASH_HORIZONTAL_SPEED);
         this.hasImpulse = true;
@@ -237,7 +246,77 @@ public class Sporal extends Monster {
     }
 
     public void dashAwayFrom(Vec3 threat) {
-        this.dashTowards(this.position().scale(2.0).subtract(threat));
+        Vec3 away = new Vec3(this.getX() - threat.x, 0.0, this.getZ() - threat.z);
+        double baseAngle = away.lengthSqr() < 1.0E-4 ? this.random.nextDouble() * Math.PI * 2.0 : Math.atan2(away.z, away.x);
+
+        Vec3 bestDirection = null;
+        double bestScore = Double.NEGATIVE_INFINITY;
+        for (int i = 0; i < DASH_CANDIDATE_DIRECTIONS; i++) {
+            int steps = (i + 1) / 2 * (i % 2 == 0 ? -1 : 1);
+            double angle = baseAngle + steps * DASH_CANDIDATE_STEP;
+            Vec3 direction = new Vec3(Math.cos(angle), 0.0, Math.sin(angle));
+
+            Vec3 landing = this.simulateDash(direction);
+            if (landing == null) continue;
+
+            double dx = landing.x - threat.x;
+            double dz = landing.z - threat.z;
+            double score = Math.sqrt(dx * dx + dz * dz) - i * 0.01;
+            if (score > bestScore) {
+                bestScore = score;
+                bestDirection = direction;
+            }
+        }
+
+        if (bestDirection != null) {
+            this.dashInDirection(bestDirection);
+        }
+    }
+
+    @Nullable
+    private Vec3 simulateDash(Vec3 direction) {
+        Level level = this.level();
+        AABB box = this.getBoundingBox();
+        double vx = direction.x * DASH_HORIZONTAL_SPEED;
+        double vy = DASH_VERTICAL_SPEED;
+        double vz = direction.z * DASH_HORIZONTAL_SPEED;
+        double drag = level.getBlockState(this.getBlockPosBelowThatAffectsMyMovement()).getBlock().getFriction() * AIR_DRAG;
+        double riseGravity = super.getDefaultGravity();
+
+        for (int tick = 0; tick < DASH_SIMULATION_TICKS; tick++) {
+            AABB moved = box.move(0.0, vy, 0.0);
+            if (level.noCollision(this, moved)) {
+                box = moved;
+            } else if (vy < 0.0) {
+                break;
+            } else {
+                vy = 0.0;
+            }
+
+            moved = box.move(vx, 0.0, 0.0);
+            if (level.noCollision(this, moved)) {
+                box = moved;
+            } else {
+                vx = 0.0;
+            }
+
+            moved = box.move(0.0, 0.0, vz);
+            if (level.noCollision(this, moved)) {
+                box = moved;
+            } else {
+                vz = 0.0;
+            }
+
+            if (level.getBlockStates(box).anyMatch(state -> state.getFluidState().is(FluidTags.LAVA))) return null;
+            if (level.containsAnyLiquid(box)) break;
+
+            vy = (vy - (vy > 0.0 ? riseGravity : DASH_FALL_GRAVITY)) * VERTICAL_DRAG;
+            vx *= drag;
+            vz *= drag;
+            drag = AIR_DRAG;
+        }
+
+        return box.getBottomCenter();
     }
 
     @Override

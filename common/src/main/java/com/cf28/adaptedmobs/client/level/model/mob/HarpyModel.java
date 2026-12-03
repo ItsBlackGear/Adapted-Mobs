@@ -38,28 +38,28 @@ public class HarpyModel<T extends Harpy> extends EntityModel<T> {
         MeshDefinition meshdefinition = new MeshDefinition();
         PartDefinition partdefinition = meshdefinition.getRoot();
 
-        PartDefinition head = partdefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -4.0F, -8.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.0F))
-                .texOffs(40, 1).addBox(0.0F, -11.0F, -8.0F, 0.0F, 7.0F, 8.0F, new CubeDeformation(0.0F))
-                .texOffs(32, 11).addBox(-1.0F, -1.0F, -10.0F, 2.0F, 5.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 7.0F, -4.0F));
+        PartDefinition head = partdefinition.addOrReplaceChild("head", CubeListBuilder.create().texOffs(0, 0).addBox(-4.0F, -4.0F, -9.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(40, 1).addBox(0.0F, -11.0F, -9.0F, 0.0F, 7.0F, 8.0F, new CubeDeformation(0.0F))
+                .texOffs(32, 11).addBox(-1.0F, -1.0F, -11.0F, 2.0F, 5.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 6.0F, -2.0F));
 
-        PartDefinition leg_right = partdefinition.addOrReplaceChild("leg_right", CubeListBuilder.create().texOffs(0, 49).addBox(-3.0F, 0.0F, -4.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(-3.0F, 18.0F, -1.0F));
+        PartDefinition leg_right = partdefinition.addOrReplaceChild("leg_right", CubeListBuilder.create().texOffs(0, 49).addBox(-3.0F, 0.0F, -3.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(-3.0F, 18.0F, -1.0F));
 
-        PartDefinition leg_right_overlay = leg_right.addOrReplaceChild("leg_right_overlay", CubeListBuilder.create().texOffs(0, 38).addBox(-2.5F, -2.0F, -2.5F, 5.0F, 6.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
+        PartDefinition leg_right_overlay = leg_right.addOrReplaceChild("leg_right_overlay", CubeListBuilder.create().texOffs(0, 38).addBox(-2.0F, -2.0F, -2.0F, 5.0F, 6.0F, 5.0F, new CubeDeformation(-0.1F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 
-        PartDefinition wing_left = partdefinition.addOrReplaceChild("wing_left", CubeListBuilder.create().texOffs(44, 38).addBox(0.0F, 0.0F, -4.0F, 1.0F, 14.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offset(5.0F, 5.0F, -1.0F));
+        PartDefinition wing_left = partdefinition.addOrReplaceChild("wing_left", CubeListBuilder.create().texOffs(43, 38).addBox(0.0F, -1.0F, -4.0F, 2.0F, 14.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offset(4.0F, 7.0F, 1.0F));
 
-        PartDefinition wing_right = partdefinition.addOrReplaceChild("wing_right", CubeListBuilder.create().texOffs(44, 16).addBox(-1.0F, 0.0F, -1.0F, 1.0F, 14.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offset(-5.0F, 5.0F, -4.0F));
+        PartDefinition wing_right = partdefinition.addOrReplaceChild("wing_right", CubeListBuilder.create().texOffs(43, 38).mirror().addBox(-2.0F, -1.0F, -4.0F, 2.0F, 14.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offset(-4.0F, 7.0F, 1.0F));
 
         PartDefinition tail = partdefinition.addOrReplaceChild("tail", CubeListBuilder.create().texOffs(32, 0).addBox(-4.0F, -0.5F, 0.0F, 8.0F, 8.0F, 1.0F, new CubeDeformation(0.0F))
-                .texOffs(28, 21).addBox(-4.0F, 7.5F, 0.0F, 8.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 17.5F, 3.0F));
+                .texOffs(28, 21).addBox(-4.0F, 7.5F, 0.0F, 8.0F, 2.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, 17.5F, 3.0F, 0.7854F, 0.0F, 0.0F));
 
         PartDefinition root = partdefinition.addOrReplaceChild("root", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
 
-        PartDefinition body = partdefinition.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 16).addBox(-4.0F, -6.0F, -3.0F, 10.0F, 14.0F, 8.0F, new CubeDeformation(0.0F)), PartPose.offset(-1.0F, 10.0F, -2.0F));
+        PartDefinition body = partdefinition.addOrReplaceChild("body", CubeListBuilder.create().texOffs(1, 16).addBox(-3.0F, -6.0F, -3.0F, 8.0F, 14.0F, 8.0F, new CubeDeformation(0.05F)), PartPose.offset(-1.0F, 10.0F, -2.0F));
 
-        PartDefinition leg_left = partdefinition.addOrReplaceChild("leg_left", CubeListBuilder.create().texOffs(16, 49).addBox(-1.0F, 0.0F, -4.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(3.0F, 18.0F, -1.0F));
+        PartDefinition leg_left = partdefinition.addOrReplaceChild("leg_left", CubeListBuilder.create().texOffs(16, 49).addBox(-1.0F, 0.0F, -3.0F, 4.0F, 6.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(3.0F, 18.0F, -1.0F));
 
-        PartDefinition leg_left_overlay = leg_left.addOrReplaceChild("leg_left_overlay", CubeListBuilder.create().texOffs(20, 38).addBox(-2.5F, -2.0F, -2.5F, 5.0F, 6.0F, 5.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
+        PartDefinition leg_left_overlay = leg_left.addOrReplaceChild("leg_left_overlay", CubeListBuilder.create().texOffs(20, 38).addBox(-3.0F, -2.0F, -2.0F, 5.0F, 6.0F, 5.0F, new CubeDeformation(-0.1F)), PartPose.offset(0.0F, 0.0F, 0.0F));
 
         return LayerDefinition.create(meshdefinition, 96, 64);
     }
@@ -72,10 +72,10 @@ public class HarpyModel<T extends Harpy> extends EntityModel<T> {
         float time = entity.tickCount;
         float bodyDrop = entity.isInSittingPose() ? SITTING_DROP : 0.0F;
         this.body.y = 10.0F + bodyDrop;
-        this.head.y = 7.0F + bodyDrop;
+        this.head.y = 6.0F + bodyDrop;
         this.tail.y = 17.5F + bodyDrop;
-        this.wing_left.y = 5.0F + bodyDrop;
-        this.wing_right.y = 5.0F + bodyDrop;
+        this.wing_left.y = 7.0F + bodyDrop;
+        this.wing_right.y = 7.0F + bodyDrop;
 
         if (entity.isOnPlayerHead()) {
             this.leg_left.xRot = 0.0F;

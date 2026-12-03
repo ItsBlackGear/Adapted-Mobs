@@ -18,7 +18,7 @@ public class AbandonedModel<T extends AbstractSkeleton> extends SkeletonModel<T>
 
         root.addOrReplaceChild("head", CubeListBuilder.create()
                 .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(0.0F))
-                .texOffs(32, 2).addBox(1.0F, -9.0F, -2.0F, 4.0F, 4.0F, 5.0F, new CubeDeformation(0.0F)),
+                .texOffs(32, 2).addBox(1.0F, -9.0F, -2.0F, 4.0F, 4.0F, 5.0F, new CubeDeformation(-0.1F)),
                 PartPose.offset(0.0F, -2.0F, 0.0F));
 
         root.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.offset(0.0F, -2.0F, 0.0F));
